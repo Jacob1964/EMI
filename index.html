@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --text: #1a1a18;
+    --muted: #7a7870;
+    --accent: #1a3d6e;
+    --accent-light: #e8eef6;
+    --amber: #c47c1a;
+    --amber-light: #fdf3e3;
+    --border: #e2dfd8;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 64px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+
+  header p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 36px;
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .metric {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .metric.highlight {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .metric.highlight .metric-label { color: rgba(255,255,255,0.6); }
+
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .metric.highlight .metric-value { color: #fff; }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .metric.highlight .metric-sub { color: rgba(255,255,255,0.5); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 0 28px;
+  }
+
+  .slider-group { margin-bottom: 26px; }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .slider-name {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .slider-val {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: 'DM Serif Display', serif;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type=range]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+
+  .breakdown { margin-top: 28px; }
+
+  .breakdown-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 12px;
+  }
+
+  .bar-p {
+    background: var(--accent);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .bar-i {
+    background: var(--amber);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .breakdown-amounts {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ba-item { font-size: 13px; }
+  .ba-label { color: var(--muted); margin-bottom: 2px; }
+  .ba-val { font-weight: 500; color: var(--text); }
+
+  footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 20px; }
+    .metrics { grid-template-columns: 1fr; }
+    .metric.highlight { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EMI Calculator</h1>
+  <p>Drag the sliders to calculate your loan repayment</p>
+</header>
+
+<div class="card">
+  <div class="metrics">
+    <div class="metric highlight">
+      <div class="metric-label">Monthly EMI</div>
+      <div class="metric-value" id="emi">₹0</div>
+      <div class="metric-sub">per month</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Total interest</div>
+      <div class="metric-value" id="interest">₹0</div>
+      <div class="metric-sub">over tenure</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Total payment</div>
+      <div class="metric-value" id="total">₹0</div>
+      <div class="metric-sub">principal + interest</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="slider-group">
+    <div class="slider-top">
+      <span class="slider-name">Loan amount</span>
+      <span class="slider-val" id="amount-val">₹25,00,000</span>
+    </div>
+    <input type="range" id="amount" min="100000" max="10000000" step="100000" value="2500000">
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-top">
+      <span class="slider-name">Annual interest rate</span>
+      <span class="slider-val" id="rate-val">8.5%</span>
+    </div>
+    <input type="range" id="rate" min="5" max="20" step="0.1" value="8.5">
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-top">
+      <span class="slider-name">Loan tenure</span>
+      <span class="slider-val" id="tenure-val">20 years</span>
+    </div>
+    <input type="range" id="tenure" min="1" max="30" step="1" value="20">
+  </div>
+
+  <div class="breakdown">
+    <div class="breakdown-title">Principal vs Interest</div>
+    <div class="bar-track">
+      <div class="bar-p" id="bar-p" style="width:50%"></div>
+      <div class="bar-i" id="bar-i" style="width:50%"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="dot" style="background:var(--accent)"></div> Principal</div>
+      <div class="legend-item"><div class="dot" style="background:var(--amber)"></div> Interest</div>
+    </div>
+    <div class="breakdown-amounts">
+      <div class="ba-item">
+        <div class="ba-label">Principal amount</div>
+        <div class="ba-val" id="principal-amt">₹0</div>
+      </div>
+      <div class="ba-item" style="text-align:right;">
+        <div class="ba-label">Total interest payable</div>
+        <div class="ba-val" id="interest-amt">₹0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Results are indicative. Please consult your bank for exact figures.</footer>
+
+<script>
+function fmt(n) {
+  if (n >= 10000000) return '₹' + (n / 10000000).toFixed(2) + ' Cr';
+  if (n >= 100000)   return '₹' + (n / 100000).toFixed(2) + ' L';
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+
+function calc() {
+  const P = parseFloat(document.getElementById('amount').value);
+  const annualRate = parseFloat(document.getElementById('rate').value);
+  const years = parseInt(document.getElementById('tenure').value);
+  const r = annualRate / 100 / 12;
+  const n = years * 12;
+
+  const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  const totalPay = emi * n;
+  const totalInt = totalPay - P;
+  const pPct = Math.round(P / totalPay * 100);
+
+  document.getElementById('emi').textContent       = fmt(emi);
+  document.getElementById('interest').textContent  = fmt(totalInt);
+  document.getElementById('total').textContent     = fmt(totalPay);
+  document.getElementById('principal-amt').textContent = fmt(P);
+  document.getElementById('interest-amt').textContent  = fmt(totalInt);
+  document.getElementById('bar-p').style.width = pPct + '%';
+  document.getElementById('bar-i').style.width = (100 - pPct) + '%';
+
+  document.getElementById('amount-val').textContent = fmt(P);
+  document.getElementById('rate-val').textContent   = annualRate.toFixed(1) + '%';
+  document.getElementById('tenure-val').textContent = years + (years === 1 ? ' year' : ' years');
+}
+
+['amount', 'rate', 'tenure'].forEach(id =>
+  document.getElementById(id).addEventListener('input', calc)
+);
+
+calc();
+</script>
+</body>
+</html>
